@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Should he still be out there? When MLB managers pull their starters</title>
+<meta name="description" content="Every pitch of the 2026 MLB regular season, used to answer one question: do managers leave their starting pitchers in too long?">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230A1120'/><path d='M16 6l9 9-9 9-9-9z' fill='none' stroke='%23EE7428' stroke-width='2.5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js");</script>
+<style>
+:root {
+  --sc-canvas:     #0A1120;
+  --sc-surface:    #121C30;
+  --sc-ink:        #F3EFE6;
+  --sc-ink-soft:   #A9B5C8;
+  --sc-accent:     #EE7428;
+  --sc-accent-ink: #0A1120;
+  --sc-font-display: "Archivo", system-ui, sans-serif;
+  --sc-font-text:    "Geist", system-ui, sans-serif;
+  --sc-font-mono:    "Geist Mono", ui-monospace, monospace;
+  --sc-shadow-color: 222 60% 3%;
+
+  /* The three data colours. They mean the same thing in every visual.
+     fresh = a starter's 1st and 2nd time through the lineup (batters 1-18)
+     late  = his 3rd time through (19+) and the runs it costs
+     pen   = the bullpen                                                   */
+  --c-fresh: #3B8CF0;
+  --c-late:  #EE7428;
+  --c-pen:   #1FB07A;
+  --c-chalk: #F3EFE6;
+  --c-grid:  color-mix(in oklab, var(--sc-ink) 10%, transparent);
+  --c-axis:  color-mix(in oklab, var(--sc-ink) 26%, transparent);
+}
+
+body { letter-spacing: 0.002em; line-height: 1.66; }
+.sc-body { font-weight: 420; }
+
+/* Headings: one family, condensed, tight. Every chapter uses the same set. */
+.ch-title {
+  font-family: var(--sc-font-display);
+  font-stretch: 72%;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 1.2rem + 2.3vw, 3.3rem);
+  line-height: 1.0;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  margin: 0;
+}
+.key { display: flex; align-items: baseline; gap: var(--sc-3); margin: var(--sc-5) 0 var(--sc-4); }
+.key-n {
+  font-family: var(--sc-font-display); font-stretch: 68%; font-weight: 800;
+  font-size: clamp(2.6rem, 1.8rem + 3vw, 4.4rem); line-height: 0.9; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.key-l { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); max-width: 22ch; line-height: 1.35; }
+.k-fresh { color: var(--c-fresh); } .k-late { color: var(--c-late); } .k-pen { color: var(--c-pen); }
+.ink-fresh, .ink-late, .ink-pen { font-weight: 600; color: var(--sc-ink); white-space: nowrap; }
+.ink-fresh::before, .ink-late::before, .ink-pen::before {
+  content: ""; display: inline-block; width: 0.62em; height: 0.62em; border-radius: 2px;
+  margin-right: 0.38em; vertical-align: 0.02em;
+}
+.ink-fresh::before { background: var(--c-fresh); }
+.ink-late::before  { background: var(--c-late); }
+.ink-pen::before   { background: var(--c-pen); }
+
+.mono { font-family: var(--sc-font-mono); font-variant-numeric: tabular-nums; }
+.small { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); line-height: 1.5; }
+p { margin: 0; }
+p + p { margin-top: var(--sc-4); }
+
+/* ============================================================== HERO == */
+.hero .sc-stage { isolation: isolate; background: var(--sc-canvas); }
+.h-layer { position: absolute; inset: -6% 0; pointer-events: none; }
+.h-layer img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 38%; }
+.h-plate { z-index: 0; }
+.h-plate img { transform: scale(calc(1.06 + var(--sc-p, 0) * 0.06)); transform-origin: 62% 50%; filter: brightness(0.9); }
+.h-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10,17,32,0.82) 0%, rgba(10,17,32,0.45) 38%, rgba(10,17,32,0) 62%),
+    linear-gradient(180deg, rgba(10,17,32,0) 55%, var(--sc-canvas) 100%); }
+.h-subject { z-index: 3; }
+.h-subject img { transform: scale(calc(1.06 + var(--sc-p, 0) * 0.14)); transform-origin: 62% 70%; }
+.hero-title {
+  position: absolute; z-index: 2;
+  left: var(--sc-gutter); top: clamp(5rem, 16vh, 9rem); max-width: 62vw;
+  font-family: var(--sc-font-display); font-stretch: 66%; font-weight: 900;
+  font-size: clamp(3.4rem, 1.4rem + 5.6vw, 7.4rem); line-height: 0.88; letter-spacing: -0.015em;
+  text-transform: uppercase; margin: 0; text-wrap: balance;
+}
+.hero-title .ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.hero-title .ln > span { display: inline-block; }
+.hero-title .q { color: var(--c-late); }
+.hero-copy {
+  position: absolute; z-index: 4;
+  left: var(--sc-gutter); bottom: clamp(4rem, 13vh, 8rem);
+  max-width: min(34rem, 86vw);
+}
+.hero .lede { font-size: var(--sc-t-lg); line-height: 1.45; font-weight: 450; text-wrap: balance; }
+.hero .lede b { color: var(--c-late); font-weight: 700; }
+.hero .byline { margin-top: var(--sc-4); font-family: var(--sc-font-mono); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); letter-spacing: 0.04em; }
+/* load-in: the subject steps forward, the question rises out of a mask */
+.js .h-subject { opacity: 0; transform: translateX(3%); transition: opacity 900ms var(--sc-ease-out) 120ms, transform 1100ms var(--sc-ease-out) 120ms; }
+.js .h-plate { opacity: 0; transition: opacity 900ms var(--sc-ease-out); }
+.js .hero-title .ln > span { transform: translateY(105%); transition: transform 760ms var(--sc-ease-out); }
+.js .hero-title .ln:nth-child(2) > span { transition-delay: 110ms; }
+.js .hero-copy { opacity: 0; transform: translateY(10px); transition: opacity 600ms var(--sc-ease-out) 420ms, transform 600ms var(--sc-ease-out) 420ms; }
+.loaded .h-subject, .loaded .h-plate, .loaded .hero-copy { opacity: 1; transform: none; }
+.loaded .hero-title .ln > span { transform: none; }
+
+/* photo grounds behind chapters */
+:where(.has-bg) { position: relative; }
+.has-bg { isolation: isolate; }
+.ch-flow.has-bg, .coldopen.has-bg, .final.has-bg { overflow: clip; }
+.bg { position: absolute; z-index: -1; pointer-events: none; top: -8%; bottom: -8%; left: 50%; width: 100vw; translate: -50% 0; }
+.bg img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.62) saturate(0.85); }
+.bg::after { content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10,17,32,0.94) 0%, rgba(10,17,32,0.74) 36%, rgba(10,17,32,0.30) 68%, rgba(10,17,32,0.50) 100%),
+    linear-gradient(180deg, var(--sc-canvas) 0%, rgba(10,17,32,0) 16%, rgba(10,17,32,0) 84%, var(--sc-canvas) 100%); }
+.bg--soft img { filter: brightness(0.75) saturate(0.9); }
+.chart {
+  background: rgba(10,17,32,0.80); border-radius: var(--sc-r-lg);
+  padding: clamp(0.75rem, 1.8vw, 1.5rem);
+  box-shadow: var(--sc-e2), var(--sc-edge);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+
+/* ======================================================== SCORE BUG == */
+.bug {
+  position: fixed; z-index: var(--sc-z-chrome);
+  left: clamp(0.75rem, 2vw, 1.75rem); bottom: clamp(0.75rem, 2vw, 1.5rem);
+  display: grid; grid-template-columns: auto auto auto auto; align-items: stretch;
+  background: #0d1628; color: var(--sc-ink);
+  border-radius: 10px; overflow: hidden;
+  box-shadow: var(--sc-e3), inset 0 1px 0 rgba(255,255,255,0.07);
+  font-family: var(--sc-font-display); font-stretch: 75%; text-transform: uppercase;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 260ms var(--sc-ease-out), transform 260ms var(--sc-ease-out);
+}
+.bug.show { opacity: 1; transform: none; }
+.bug > div { padding: 0.45rem 0.8rem; display: flex; flex-direction: column; justify-content: center; }
+.bug-brand { background: var(--sc-ink); color: var(--sc-canvas); font-weight: 900; font-size: 0.95rem; line-height: 1; letter-spacing: 0.02em; }
+.bug-brand small { display: block; font-family: var(--sc-font-mono); font-stretch: 100%; font-weight: 500; font-size: 0.62rem; letter-spacing: 0.06em; margin-top: 3px; }
+.bug-bases { padding: 0.35rem 0.7rem !important; }
+.bug-bases svg { width: 44px; height: 32px; }
+.bug-bases .base { fill: transparent; stroke: var(--c-axis); stroke-width: 1.6; transition: fill 200ms var(--sc-ease-out), stroke 200ms var(--sc-ease-out); }
+.bug-bases .base.on-fresh { fill: var(--c-fresh); stroke: var(--c-fresh); }
+.bug-bases .base.on-late { fill: var(--c-late); stroke: var(--c-late); }
+.bug-batter { min-width: 7.2rem; }
+.bug-batter b { font-size: 1.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.bug-lab { font-family: var(--sc-font-mono); font-stretch: 100%; font-size: 0.6rem; letter-spacing: 0.08em; color: var(--sc-ink-soft); }
+.bug-trip { color: var(--c-fresh); }
+.bug[data-trip="late"] .bug-trip { color: var(--c-late); }
+.bug-runs { background: color-mix(in oklab, var(--c-late) 0%, #0d1628); min-width: 6.4rem; transition: background 240ms var(--sc-ease-out); }
+.bug-runs b { font-size: 1.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--sc-ink-soft); }
+.bug[data-trip="late"] .bug-runs { background: color-mix(in oklab, var(--c-late) 22%, #0d1628); }
+.bug[data-trip="late"] .bug-runs b { color: var(--sc-ink); }
+.bug-runs.bump b { animation: bump 260ms var(--sc-ease-out); }
+@keyframes bump { 0% { transform: scale(1.18); } 100% { transform: none; } }
+.bug-change { display: none !important; background: var(--c-pen); color: #062417; font-weight: 900; font-size: 1.05rem; letter-spacing: 0.02em; }
+.bug[data-trip="pen"] .bug-change { display: flex !important; }
+.bug[data-trip="pen"] :is(.bug-batter, .bug-runs) { display: none; }
+.bug-nav { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.55rem; padding: 0.3rem 0.8rem 0.4rem !important; flex-direction: row !important; border-top: 1px solid rgba(255,255,255,0.07); }
+.bug-nav span { flex: 1; font-family: var(--sc-font-mono); font-stretch: 100%; text-transform: none; font-size: 0.68rem; color: var(--sc-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em; }
+.bug-nav a { width: 9px; height: 9px; transform: rotate(45deg); border: 1.5px solid var(--c-axis); border-radius: 1px; display: block; flex: none; transition: background 160ms var(--sc-ease-out), border-color 160ms var(--sc-ease-out); }
+.bug-nav a::after { content: ""; display: block; margin: -9px; width: 27px; height: 27px; }
+.bug-nav a.cur { background: var(--sc-ink); border-color: var(--sc-ink); }
+@media (hover: hover) and (pointer: fine) { .bug-nav a:hover { border-color: var(--sc-ink); } }
+
+/* ===================================================== COLD OPEN == */
+.coldopen { padding-block: clamp(5rem, 12vw, 10rem) clamp(4rem, 8vw, 7rem); }
+.co-head { max-width: 46rem; }
+.co-title { font-size: clamp(2.8rem, 1.4rem + 4.6vw, 6rem); }
+.matchup { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(1rem, 2.4vw, 2rem); align-items: stretch; }
+.vs { align-self: center; font-family: var(--sc-font-display); font-stretch: 66%; font-weight: 900; font-size: clamp(1.6rem, 1rem + 1.6vw, 2.6rem); color: var(--sc-ink-soft); text-transform: uppercase; }
+.call { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); background: rgba(18,28,48,0.88); border-radius: var(--sc-r-lg); overflow: hidden; box-shadow: var(--sc-e3), var(--sc-edge); border-top: 4px solid var(--c); }
+.call--snell { --c: var(--c-fresh); }
+.call--sanchez { --c: var(--c-late); }
+.call-photo { position: relative; margin: 0; min-height: 100%; }
+.call-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.call-photo figcaption, .vcard figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem 0.6rem 0.45rem; font-family: var(--sc-font-mono); font-size: 0.6rem; line-height: 1.3; color: rgba(243,239,230,0.78); background: linear-gradient(180deg, transparent, rgba(10,17,32,0.85)); }
+.call-photo figcaption a, .vcard figcaption a { color: inherit; }
+.call-body { padding: clamp(1.1rem, 2vw, 1.75rem); display: flex; flex-direction: column; gap: 0.5rem; }
+.call .when { font-family: var(--sc-font-mono); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); letter-spacing: 0.04em; text-transform: uppercase; }
+.call-name { font-family: var(--sc-font-display); font-stretch: 70%; font-weight: 900; text-transform: uppercase; font-size: clamp(1.7rem, 1.1rem + 1.6vw, 2.6rem); line-height: 0.92; margin: 0; }
+.call-mgr { margin: 0; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+.call-n { font-family: var(--sc-font-display); font-stretch: 66%; font-weight: 900; font-size: clamp(4rem, 2.6rem + 4vw, 6.4rem); line-height: 0.85; color: var(--c); margin-top: 0.4rem; }
+.call-n small { display: block; font-family: var(--sc-font-mono); font-stretch: 100%; font-size: 0.66rem; letter-spacing: 0.08em; color: var(--sc-ink-soft); font-weight: 500; margin-top: 8px; text-transform: uppercase; }
+.call-body p.small { margin: auto 0 0; padding-top: 0.6rem; }
+.strip { display: grid; grid-template-columns: repeat(27, minmax(0, 1fr)); column-gap: 3px; margin-top: 0.4rem; position: relative; }
+.strip i { display: block; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--c-axis); opacity: 0.5; transform: scale(0.6); transition: transform 300ms var(--sc-ease-out), opacity 300ms var(--sc-ease-out), background 300ms; transition-delay: calc(var(--i) * 34ms + 200ms); }
+.strip i:nth-child(10), .strip i:nth-child(19) { margin-left: 5px; }
+.sc-in .strip i.f { background: var(--c-fresh); border-color: var(--c-fresh); opacity: 1; transform: none; }
+.sc-in .strip i.l { background: var(--c-late); border-color: var(--c-late); opacity: 1; transform: none; }
+.sc-in .strip i.x { opacity: 0.55; transform: none; }
+.strip-lab { display: flex; justify-content: space-between; font-family: var(--sc-font-mono); font-size: 0.6rem; color: var(--sc-ink-soft); letter-spacing: 0.04em; text-transform: uppercase; margin-top: 4px; }
+.colorkey--row { margin-top: clamp(2rem, 4vw, 3rem); }
+.colorkey--row ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sc-5); }
+.lineup-unused { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--sc-ink); }
+.lineup li { display: grid; grid-template-columns: 5.6rem 1fr; gap: var(--sc-4); padding: var(--sc-5) 0; border-bottom: 1px solid var(--sc-hairline-strong); }
+.lineup .bf { font-family: var(--sc-font-display); font-stretch: 68%; font-weight: 800; font-size: 3.2rem; line-height: 0.9; }
+.lineup .bf small { display: block; font-family: var(--sc-font-mono); font-stretch: 100%; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--sc-ink-soft); font-weight: 500; margin-top: 6px; text-transform: uppercase; }
+.lineup .when { font-family: var(--sc-font-mono); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); letter-spacing: 0.04em; text-transform: uppercase; }
+.lineup p { margin-top: 0.3rem; }
+.colorkey { margin-top: var(--sc-7); padding: var(--sc-5); background: var(--sc-surface); border-radius: var(--sc-r-md); box-shadow: var(--sc-e1), var(--sc-edge); }
+.colorkey h3 { font-family: var(--sc-font-display); font-stretch: 75%; font-weight: 800; text-transform: uppercase; font-size: var(--sc-t-base); letter-spacing: 0.02em; margin: 0 0 var(--sc-3); }
+.colorkey ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sc-3); }
+.colorkey li { display: grid; grid-template-columns: 1.6rem 1fr; gap: var(--sc-3); align-items: start; font-size: var(--sc-t-sm); line-height: 1.45; }
+.swatch { width: 1.6rem; height: 0.9rem; border-radius: 3px; margin-top: 0.22rem; }
+
+/* ========================================================== CHAPTERS == */
+.ch-stage {
+  display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.5fr);
+  gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center;
+  padding: clamp(4.5rem, 10vh, 7rem) var(--sc-gutter) clamp(5.5rem, 12vh, 8rem);
+  max-width: 92rem; margin-inline: auto;
+}
+.ch-flow { padding-block: clamp(4rem, 8vw, 7rem); }
+.ch-flow .ch-grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.5fr); gap: clamp(1.5rem, 4vw, 4.5rem); align-items: center; }
+.ch-copy .sc-body { max-width: 46ch; }
+
+.chart { margin: 0; position: relative; }
+.chart svg { width: 100%; height: auto; overflow: visible; }
+.chart figcaption { margin-top: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); line-height: 1.5; max-width: 70ch; }
+.chart text { font-family: var(--sc-font-mono); font-size: 11px; fill: var(--sc-ink-soft); }
+.chart .t-ink { fill: var(--sc-ink); }
+.chart .t-strong { fill: var(--sc-ink); font-family: var(--sc-font-display); font-stretch: 75%; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
+.chart .grid line { stroke: var(--c-grid); stroke-width: 1; }
+.chart .axis { stroke: var(--c-axis); stroke-width: 1; }
+.chart .fade { transition: opacity 360ms var(--sc-ease-out); }
+.grow { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* ch2 line draw */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+/* ch4: the bill (peak) */
+.bill .ch-stage { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.6fr); }
+.readout { margin-top: var(--sc-5); padding: var(--sc-5); background: var(--sc-surface); border-radius: var(--sc-r-md); box-shadow: var(--sc-e2), var(--sc-edge); }
+.readout .ro-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sc-4); }
+.readout .ro-batter { font-family: var(--sc-font-display); font-stretch: 68%; font-weight: 800; font-size: clamp(2rem, 1.4rem + 2vw, 3rem); text-transform: uppercase; line-height: 1; font-variant-numeric: tabular-nums; }
+.readout .ro-this { font-family: var(--sc-font-mono); font-size: var(--sc-t-sm); color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+.meter { margin-top: var(--sc-4); height: 12px; border-radius: 999px; background: color-mix(in oklab, var(--sc-ink) 9%, transparent); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 100%; background: var(--c-late); border-radius: 999px; transform-origin: 0 50%; transform: scaleX(0); transition: transform 380ms var(--sc-ease-out); }
+.readout .ro-total { margin-top: var(--sc-3); font-family: var(--sc-font-mono); font-size: var(--sc-t-sm); display: flex; justify-content: space-between; color: var(--sc-ink-soft); }
+.readout .ro-total b { color: var(--sc-ink); font-weight: 600; }
+.bill-end { margin-top: var(--sc-4); opacity: 0; transform: translateY(8px); transition: opacity 360ms var(--sc-ease-out), transform 360ms var(--sc-ease-out); }
+.bill-end.on { opacity: 1; transform: none; }
+.bar4 { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); opacity: 0; transition: transform 460ms cubic-bezier(0.34, 1.4, 0.5, 1), opacity 200ms var(--sc-ease-out); }
+.bar4.neg { transform-origin: 50% 0%; }
+.bar4.on { transform: none; opacity: 1; }
+.bar4.cur { filter: brightness(1.18); }
+.ring4 { opacity: 0; transition: opacity 200ms var(--sc-ease-out); }
+.ring4.on { opacity: 1; }
+
+/* ch5: trade-off */
+.slider { margin-top: var(--sc-5); }
+.slider label { display: block; font-family: var(--sc-font-display); font-stretch: 75%; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; font-size: var(--sc-t-sm); margin-bottom: var(--sc-2); }
+.slider input { width: 100%; accent-color: var(--sc-ink); height: 28px; cursor: pointer; }
+.slider .ticks { display: flex; justify-content: space-between; font-family: var(--sc-font-mono); font-size: 0.68rem; color: var(--sc-ink-soft); }
+.trade-out { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sc-4); margin-top: var(--sc-5); }
+.trade-out div { padding: var(--sc-4); background: var(--sc-surface); border-radius: var(--sc-r-md); box-shadow: var(--sc-e1), var(--sc-edge); }
+.trade-out b { display: block; font-family: var(--sc-font-display); font-stretch: 68%; font-weight: 800; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.trade-out span { font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+
+/* ============================================================ CLOSE == */
+.final { padding-block: clamp(6rem, 13vw, 11rem) clamp(3rem, 6vw, 5rem); }
+.boxscore { border-radius: var(--sc-r-lg); background: var(--sc-surface); box-shadow: var(--sc-e3), var(--sc-edge); padding: clamp(1.5rem, 4vw, 3.5rem); }
+.boxscore .final-tag { display: inline-block; font-family: var(--sc-font-mono); font-size: var(--sc-t-xs); letter-spacing: 0.1em; text-transform: uppercase; background: var(--sc-ink); color: var(--sc-canvas); padding: 0.2rem 0.55rem; border-radius: 4px; font-weight: 600; }
+.boxscore h2 { margin-top: var(--sc-5); font-size: clamp(2.4rem, 1.4rem + 4vw, 5.2rem); }
+.boxscore .verdict { margin-top: var(--sc-5); font-size: var(--sc-t-lg); line-height: 1.5; max-width: 52ch; }
+.linescore { margin-top: var(--sc-7); width: 100%; border-collapse: collapse; font-family: var(--sc-font-mono); font-size: var(--sc-t-sm); }
+.linescore th, .linescore td { padding: 0.6rem 0.5rem; text-align: right; border-bottom: 1px solid var(--sc-hairline); }
+.linescore th:first-child, .linescore td:first-child { text-align: left; }
+.linescore thead th { font-weight: 500; color: var(--sc-ink-soft); font-size: var(--sc-t-xs); letter-spacing: 0.06em; text-transform: uppercase; }
+.linescore td.big { font-family: var(--sc-font-display); font-stretch: 70%; font-weight: 800; font-size: 1.5rem; }
+.calls-head { margin-top: var(--sc-7); font-family: var(--sc-font-display); font-stretch: 70%; font-weight: 900; text-transform: uppercase; font-size: clamp(1.8rem, 1.1rem + 2.2vw, 3.2rem); line-height: 0.95; }
+.calls { margin-top: var(--sc-5); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.25rem, 3vw, 2.5rem); }
+.vcard { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--sc-5); align-items: start; border-top: 3px solid var(--c); padding-top: var(--sc-5); }
+.vcard--snell { --c: var(--c-fresh); } .vcard--sanchez { --c: var(--c-late); }
+.vcard figure { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: var(--sc-r-md); overflow: hidden; }
+.vcard figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.vcard figcaption { font-size: 0.52rem; padding-top: 1rem; }
+.chip { display: inline-block; font-family: var(--sc-font-mono); font-size: var(--sc-t-xs); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.22rem 0.6rem; border-radius: 4px; background: var(--c); color: #0A1120; }
+.vcard h3 { margin-top: var(--sc-3) !important; }
+.surv { padding-block: clamp(4rem, 8vw, 7rem); }
+.surv .sc-wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+.sdot { transform-box: fill-box; transform-origin: center; transition: transform 700ms var(--sc-ease-out); }
+#c6:not(.sc-in) .sdot { transform: translateX(var(--dx)); }
+.calls h3 { font-family: var(--sc-font-display); font-stretch: 75%; font-weight: 800; text-transform: uppercase; margin: 0 0 var(--sc-2); font-size: var(--sc-t-lg); }
+.footnote { margin-top: var(--sc-7); padding-top: var(--sc-4); border-top: 1px solid var(--sc-hairline); }
+
+.colophon { padding-block: clamp(3rem, 6vw, 5rem) clamp(7rem, 12vw, 9rem); }
+.colophon .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 4rem); }
+.colophon h3 { font-family: var(--sc-font-display); font-stretch: 75%; font-weight: 800; text-transform: uppercase; font-size: var(--sc-t-base); margin: 0 0 var(--sc-3); letter-spacing: 0.02em; }
+.colophon p, .colophon li { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); line-height: 1.6; }
+.colophon ul { margin: 0; padding-left: 1.1rem; }
+.colophon a { color: var(--sc-ink); }
+details { margin-top: var(--sc-3); border-top: 1px solid var(--sc-hairline); padding-top: var(--sc-3); }
+summary { cursor: pointer; font-size: var(--sc-t-sm); color: var(--sc-ink); }
+details table { width: 100%; border-collapse: collapse; margin-top: var(--sc-3); font-family: var(--sc-font-mono); font-size: 0.75rem; }
+details th, details td { text-align: right; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--sc-hairline); color: var(--sc-ink-soft); }
+details th:first-child, details td:first-child { text-align: left; }
+details th { color: var(--sc-ink); font-weight: 500; }
+
+/* tooltip */
+.tip {
+  position: fixed; z-index: 90; pointer-events: none; opacity: 0;
+  background: #0d1628; color: var(--sc-ink); border-radius: 8px; padding: 0.45rem 0.65rem;
+  font-family: var(--sc-font-mono); font-size: 0.74rem; line-height: 1.4; max-width: 16rem;
+  box-shadow: var(--sc-e3), inset 0 1px 0 rgba(255,255,255,0.08);
+  transition: opacity 120ms var(--sc-ease-out);
+}
+.tip.on { opacity: 1; }
+[data-tip] { cursor: default; }
+
+/* ========================================================== MOBILE == */
+@media (max-width: 860px) {
+  .coldopen .sc-wrap, .ch-flow .ch-grid, .colophon .cols, .calls, .surv .sc-wrap { grid-template-columns: 1fr; }
+  .matchup { grid-template-columns: 1fr; }
+  .vs { justify-self: center; }
+  .call { grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .colorkey--row ul { grid-template-columns: 1fr; gap: var(--sc-3); }
+  .vcard { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .ch-stage, .bill .ch-stage {
+    grid-template-columns: 1fr; align-content: start; gap: var(--sc-3);
+    padding: 1.25rem var(--sc-gutter) 6.5rem;
+  }
+  .ch-stage .sc-body { font-size: var(--sc-t-sm); line-height: 1.5; }
+  .ch-stage .key { margin: var(--sc-3) 0 var(--sc-2); }
+  .ch-stage .ch-title { font-size: 1.75rem; }
+  .ch-stage figcaption { display: none; }
+  .bill .readout { margin-top: var(--sc-3); padding: var(--sc-3) var(--sc-4); }
+  .bill .bill-copy-long { display: none; }
+  .hero-title { top: 4.5rem; max-width: 92vw; font-size: clamp(3rem, 15vw, 4.6rem); }
+  .h-layer img { object-position: 74% 40%; }
+  .h-shade { background: linear-gradient(180deg, rgba(10,17,32,0.80) 0%, rgba(10,17,32,0.15) 40%, rgba(10,17,32,0.2) 55%, var(--sc-canvas) 96%); }
+  .hero-copy { bottom: 6.5rem; }
+  .h-subject { inset: auto 0 0 0; height: 60svh; }
+  .h-subject img { object-position: 80% 0%; transform-origin: 70% 100%; }
+  .hero-copy::before { content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: calc(-1 * var(--sc-gutter)); right: -40vw; top: -4rem; bottom: -7rem;
+    background: linear-gradient(180deg, rgba(10,17,32,0) 0%, rgba(10,17,32,0.86) 34%, rgba(10,17,32,0.94) 100%); }
+  .bg::after { background: linear-gradient(180deg, var(--sc-canvas) 0%, rgba(10,17,32,0.72) 20%, rgba(10,17,32,0.72) 80%, var(--sc-canvas) 100%); }
+  .chart { padding: 0.6rem; }
+  .chart text { font-size: 20px; }
+  .chart .t-strong { font-size: 21px; }
+  .bug-brand { font-size: 0.8rem; padding-inline: 0.6rem !important; }
+  .bug > div { padding-inline: 0.6rem; }
+  .bug-lab { font-size: 0.55rem; white-space: nowrap; }
+  .linescore th:nth-child(2), .linescore td:nth-child(2) { display: none; }
+  .linescore td.big { font-size: 1.2rem; }
+  .bug { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; grid-template-columns: auto auto 1fr 1fr; }
+  .bug-brand small { display: none; }
+  .bug-batter, .bug-runs { min-width: 0; }
+  .bug-batter b, .bug-runs b { font-size: 1.2rem; }
+  .trade-out b { font-size: 1.9rem; }
+  .linescore { font-size: 0.72rem; }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  .ch-stage .sc-body { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar4, .meter i, .bill-end, .bug, .fade { transition: none !important; }
+  .h-plate img, .h-subject img { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<span data-sc-progress></span>
+<div class="sc-grain" aria-hidden="true"></div>
+<div class="tip" role="tooltip" aria-hidden="true"></div>
+
+<!-- The score bug: the reader's scroll is a starter's outing. Also the chapter nav. -->
+<nav class="bug" aria-label="Chapters" data-trip="fresh">
+  <div class="bug-brand">Starters<small>MLB 2026</small></div>
+  <div class="bug-bases" aria-hidden="true">
+    <svg viewBox="0 0 44 32">
+      <rect class="base" data-b="3" x="5" y="13" width="9" height="9" transform="rotate(45 9.5 17.5)"/>
+      <rect class="base" data-b="2" x="17.5" y="2" width="9" height="9" transform="rotate(45 22 6.5)"/>
+      <rect class="base" data-b="1" x="30" y="13" width="9" height="9" transform="rotate(45 34.5 17.5)"/>
+    </svg>
+  </div>
+  <div class="bug-batter"><span class="bug-lab">Batter</span><b class="bug-n">1</b><span class="bug-lab bug-trip">1st time through</span></div>
+  <div class="bug-runs"><span class="bug-lab">Runs lost</span><b class="bug-r">0.0</b><span class="bug-lab">per team</span></div>
+  <div class="bug-change">Pitching change</div>
+  <div class="bug-nav">
+    <span class="bug-ch">First pitch</span>
+    <a href="#ch1" aria-label="Chapter 1: when starters leave"></a>
+    <a href="#ch2" aria-label="Chapter 2: what managers react to"></a>
+    <a href="#ch3" aria-label="Chapter 3: is the third time through worse"></a>
+    <a href="#ch4" aria-label="Chapter 4: the bill"></a>
+    <a href="#ch5" aria-label="Chapter 5: the trade-off"></a>
+    <a href="#final" aria-label="Final: the verdict"></a>
+  </div>
+</nav>
+
+<main id="top">
+
+<!-- HERO: three planes. Clean plate, the question, the pitcher cut out in front of it. -->
+<section class="hero" data-sc-act="pin" data-sc-span="1.35" data-bug="1 2" data-chapter="First pitch">
+  <div data-sc-stage>
+    <div class="h-layer h-plate" data-sc-parallax="0.05" aria-hidden="true"><img src="assets/01-plate.webp" width="1920" height="1072" alt=""></div>
+    <div class="h-shade" aria-hidden="true"></div>
+    <h1 class="hero-title"><span class="ln"><span>Should he still</span></span><span class="ln"><span>be out there<span class="q">?</span></span></span></h1>
+    <div class="h-layer h-subject" data-sc-parallax="-0.05" aria-hidden="true"><img src="assets/01-subject.webp" width="1920" height="1072" alt=""></div>
+    <div class="hero-copy">
+      <p class="lede">Every pitch of 2026 says when a starter should come out. Managers wait about three batters too long, and it costs each team <b><span data-v="bill4">6.3</span> runs</b> a season.</p>
+      <p class="byline"><span data-v="games"></span> regular-season games · Baseball Savant · Retrosheet</p>
+    </div>
+  </div>
+</section>
+
+<!-- COLD OPEN: two famous calls, and the colour key for everything below -->
+<section class="sc-section coldopen has-bg" data-sc-act="flow" data-bug="3 6" data-chapter="Two calls">
+  <div class="bg" data-sc-parallax="-0.05" aria-hidden="true"><img src="assets/02-walk.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+  <div class="sc-wrap">
+    <header class="co-head" data-sc-in data-sc-stagger="70">
+      <h2 class="ch-title co-title">Two calls, six batters apart</h2>
+      <p class="sc-body" style="margin-top: var(--sc-5)">Two aces, two October nights, two managers walking to the mound at very different moments. One pulled his starter a batter before the lineup came around a third time. The other let his face six of those batters. Both were second-guessed and both teams lost. The <span data-v="outings"></span> starts of the 2026 regular season can settle which manager had it right.</p>
+    </header>
+    <div class="matchup">
+      <article class="call call--snell" data-sc-in>
+        <figure class="call-photo"><img src="assets/snell.webp" width="800" height="1000" alt="Blake Snell in a Tampa Bay Rays road uniform, holding his glove" loading="lazy">
+          <figcaption>Photo: Keith Allison, <a href="https://commons.wikimedia.org/wiki/File:Blake_Snell,_Wilson_Ramos_(41371609524)_(cropped).jpg">CC BY-SA 2.0</a></figcaption></figure>
+        <div class="call-body">
+          <span class="when">World Series Game 6 · Oct 27, 2020</span>
+          <h3 class="call-name">Blake Snell</h3>
+          <p class="call-mgr">Rays. Pulled by Kevin Cash.</p>
+          <div class="call-n">18<small>batters faced</small></div>
+          <div class="strip" data-pull="18" aria-hidden="true"></div>
+          <div class="strip-lab" aria-hidden="true"><span>1st trip</span><span>2nd</span><span>3rd</span></div>
+          <p class="small">Out after the 18th batter, one before the Dodgers would see him a third time. He had allowed two hits.</p>
+        </div>
+      </article>
+      <div class="vs" aria-hidden="true">vs</div>
+      <article class="call call--sanchez" data-sc-in>
+        <figure class="call-photo"><img src="assets/sanchez.webp" width="800" height="1000" alt="Cristopher Sánchez in Phillies pinstripes, mid-delivery in the bullpen" loading="lazy">
+          <figcaption>Photo: Ryannwiki, <a href="https://commons.wikimedia.org/wiki/File:Cristopher_Sanchez_9_13_2023.jpg">CC BY-SA 4.0</a></figcaption></figure>
+        <div class="call-body">
+          <span class="when">NL Division Series Game 1 · Oct 4, 2025</span>
+          <h3 class="call-name">Cristopher Sánchez</h3>
+          <p class="call-mgr">Phillies. Left in by Rob Thomson.</p>
+          <div class="call-n">24<small>batters faced</small></div>
+          <div class="strip" data-pull="24" aria-hidden="true"></div>
+          <div class="strip-lab" aria-hidden="true"><span>1st trip</span><span>2nd</span><span>3rd</span></div>
+          <p class="small">Still in for the 24th batter, six into the third trip. It goes for a two-run double.</p>
+        </div>
+      </article>
+    </div>
+    <aside class="colorkey colorkey--row" data-sc-in>
+      <h3>Read the colours the same way all the way down</h3>
+      <ul>
+        <li><span class="swatch" style="background: var(--c-fresh)"></span><span><b>Blue</b> is a starter's first and second time through the lineup: batters 1 to 18.</span></li>
+        <li><span class="swatch" style="background: var(--c-late)"></span><span><b>Orange</b> is his third time through, batter 19 on, and the runs it costs.</span></li>
+        <li><span class="swatch" style="background: var(--c-pen)"></span><span><b>Green</b> is the bullpen: the reliever who replaces him, and the innings it would take.</span></li>
+      </ul>
+      <p class="small" style="margin-top: var(--sc-4)">The bug in the corner keeps score as you read. Each chapter is another few batters into a start.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- CH1: when starters leave. Pinned, columns rise left to right. -->
+<section id="ch1" data-sc-act="pin" data-sc-span="2.3" data-bug="7 12" data-chapter="When starters leave">
+  <div data-sc-stage class="ch-stage has-bg">
+    <div class="bg" aria-hidden="true"><img src="assets/03-park.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+    <div class="ch-copy">
+      <h2 class="ch-title">Most starts end during the third time through the lineup</h2>
+      <p class="key"><span class="key-n k-late" data-v="share3"></span><span class="key-l">of 2026 starts reached a third trip through the order</span></p>
+      <p class="sc-body">A starter faces the lineup in trips of nine. The average start lasted <span data-v="pitches"></span> pitches and <span data-v="bf"></span> batters. The most common exit came after batter <span data-v="mode"></span>, five batters into the <span class="ink-late">third trip</span>.</p>
+    </div>
+    <figure class="chart" id="c1">
+      <svg viewBox="0 0 720 340" role="img" aria-label="Column chart: 2026 starts by the number of batters faced when the starter left. Exits pile up between batters 19 and 27, the third time through the lineup, peaking at batter 23."></svg>
+      <figcaption>Each column counts 2026 starts that ended after that many batters. The faded tops are exits that probably weren't strategic: blowouts, starts under 50 pitches, sudden velocity drops and complete games.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CH2: what managers react to. Flow, lines draw as it passes. -->
+<section id="ch2" class="ch-flow has-bg" data-sc-act="flow" data-bug="13 16" data-chapter="What managers react to">
+  <div class="bg" data-sc-parallax="-0.06" aria-hidden="true"><img src="assets/04-dugout.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+  <div class="sc-wrap ch-grid">
+    <div class="ch-copy" data-sc-in data-sc-stagger="60">
+      <h2 class="ch-title">At the same pitch count, a third-time starter is pulled twice as often</h2>
+      <p class="key"><span class="key-n k-late" data-v="hzratio"></span><span class="key-l">as likely to be pulled after a batter at 70 to 79 pitches</span></p>
+      <p class="sc-body">Before every batter, a manager can stay or go to the bullpen. With 70 to 79 pitches thrown, a starter on his <span class="ink-fresh">second trip</span> was pulled after <span data-v="hz2"></span> of batters. On his <span class="ink-late">third trip</span>, <span data-v="hz3"></span>. Past 100 pitches it was <span data-v="hz100"></span>.</p>
+      <p class="sc-body">Managers already watch the third trip. The next question is whether they react to it soon enough.</p>
+    </div>
+    <figure class="chart" id="c2">
+      <svg viewBox="0 0 720 380" role="img" aria-label="Line chart: chance a starter is pulled after a batter, by pitch count. The third-time-through line sits about twice as high as the second-time-through line at the same pitch count and climbs steeply past 90 pitches."></svg>
+      <figcaption>Share of batters after which the starter was pulled, by his pitch count, 2026. Strategic starts only. The first time through is left off because starters were almost never pulled then.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CH3: is the third trip worse? Flow, wipe reveal. -->
+<section id="ch3" class="ch-flow has-bg" data-sc-act="flow" data-bug="17 18" data-chapter="Is the third trip worse?">
+  <div class="bg" data-sc-parallax="-0.06" aria-hidden="true"><img src="assets/05-bullpen.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+  <div class="sc-wrap ch-grid">
+    <div class="ch-copy" data-sc-in data-sc-stagger="60">
+      <h2 class="ch-title">On the third trip, the starter is worse than the reliever who would replace him</h2>
+      <p class="key"><span class="key-n k-late" data-v="gap"></span><span class="key-l">more runs per 100 batters than his replacement</span></p>
+      <p class="sc-body">Runs allowed per 100 batters, compared with league average and adjusted for the hitters faced. A starter on his <span class="ink-fresh">first two trips</span> beat the league. On his <span class="ink-late">third trip</span> he fell behind it, while the <span class="ink-pen">relievers</span> who actually replaced him were better than both.</p>
+      <p class="sc-body">That gap works out to about one extra run every <span data-v="innper"></span> innings.</p>
+    </div>
+    <figure class="chart" id="c3">
+      <div data-sc-reveal="left" data-sc-reveal-at="0.22 0.5">
+        <svg viewBox="0 0 720 280" role="img" aria-label="Dot plot with 95 percent intervals: runs per 100 batters versus league average in 2026. Starter first and second time through about minus 0.35, starter third time through about plus 0.17, replacement reliever about minus 0.82."></svg>
+      </div>
+      <figcaption>Negative is better for the pitcher. Lines are 95% intervals. Measured another way, against his own first two trips, the third-trip starter is <span data-v="own"></span> runs per 100 batters worse.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CH4: THE BILL. The peak. Long pin, one batter at a time. -->
+<section id="ch4" class="bill" data-sc-act="pin" data-sc-span="4.2" data-bug="19 28" data-bug-sync="bill" data-chapter="The bill">
+  <div data-sc-stage class="ch-stage has-bg">
+    <div class="bg" aria-hidden="true"><img src="assets/06-plate.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+    <div class="ch-copy">
+      <h2 class="ch-title">Leaving starters in cost each team <span class="k-late" data-v="bill"></span> runs, most of it in three batters</h2>
+      <p class="sc-body bill-copy-long" style="margin-top: var(--sc-4)">Every batter a starter faced on his third trip, compared with what his own team's <span class="ink-pen">replacement reliever</span> allowed. Scroll and each one steps in.</p>
+      <div class="readout" aria-live="polite">
+        <div class="ro-row"><span class="ro-batter">Batter <span class="ro-n">19</span></span><span class="ro-this">+0.00 runs</span></div>
+        <div class="meter"><i></i></div>
+        <div class="ro-total"><span>Running total, per team</span><b class="ro-sum">0.0</b></div>
+      </div>
+      <p class="sc-body bill-end"><span data-v="share1921"></span> of the bill came from batters 19 to 21, and almost all of it from 19 to 24. The hollow bar past 24 is not a free pass; the next section explains it. The full season: <b><span data-v="bill2"></span> runs per team</b> (95% range <span data-v="billci"></span>), about <span data-v="wins"></span> wins.</p>
+    </div>
+    <figure class="chart" id="c4">
+      <svg viewBox="0 0 760 400" role="img" aria-label="Column chart: extra runs per team in 2026 from each batter of the third trip compared with the replacement reliever. Batters 20 and 21 cost the most, about 2.0 and 1.6 runs; batters 25 and later are grouped into one hollow bar near zero, drawn from the few starts that got that far. Snell was pulled before batter 19; Sanchez faced batter 24."></svg>
+      <figcaption>Runs per team, 2026, versus each team's replacement reliever, adjusted for hitter quality. Whiskers are 95% intervals. Batters 25 and up are grouped in the hollow bar: only <span data-v="share25"></span> of starts got there.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- SURVIVORS: why the bars shrink past 24 -->
+<section id="survivors" class="surv" data-sc-act="flow" data-bug="24 25" data-chapter="Who goes deep">
+  <div class="sc-wrap">
+    <div class="ch-copy" data-sc-in data-sc-stagger="60">
+      <h2 class="ch-title">Past batter 24, only the starters who are dealing are left</h2>
+      <p class="key"><span class="key-n k-late" data-v="share25b"></span><span class="key-l">of 2026 starts reached batter 25</span></p>
+      <p class="sc-body">That is survivorship. Go back to batters 19 to 21, before anyone knew how long each start would last. The starters who went on to face batter 25 were already beating the bullpen there. The ones pulled at 22 to 24 were not. They had also thrown fewer pitches to get there (<span data-v="pc25"></span> against <span data-v="pc2224"></span>).</p>
+      <p class="sc-body" style="margin-top: var(--sc-4)">So the small numbers past 24 don't mean late batters are free. They describe a hand-picked group: managers keep the starters who are rolling, and those starters keep rolling. Even for them the estimate is wide (<span data-v="ci25"></span> runs per 100 batters). For everyone else, the bill comes due on batters 19 to 24.</p>
+    </div>
+    <figure class="chart" id="c6" data-sc-in>
+      <svg viewBox="0 0 720 300" role="img" aria-label="Dot plot: runs per 100 batters compared with the replacement reliever, on batters 19 to 21, by where the start ended. Starts that ended at 19 to 21: plus 3.4. Ended at 22 to 24: plus 2.2. Went on to batter 25 or later: minus 1.3."></svg>
+      <figcaption>Batters 19 to 21 only, 2026, grouped by where the start ended. Runs per 100 batters against each team's replacement reliever, adjusted for hitter quality. Lines are 95% intervals.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CH5: the trade-off. Flow + a control. -->
+<section id="ch5" class="ch-flow has-bg" data-sc-act="flow" data-bug="28 28" data-chapter="The trade-off">
+  <div class="bg" data-sc-parallax="-0.06" aria-hidden="true"><img src="assets/07-gate.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+  <div class="sc-wrap ch-grid">
+    <div class="ch-copy" data-sc-in data-sc-stagger="60">
+      <h2 class="ch-title">Saving those runs would take about <span class="k-pen" data-v="inn18"></span> more bullpen innings per team</h2>
+      <p class="sc-body" style="margin-top: var(--sc-5)">Every batter taken from the starter goes to a reliever. Bullpens already threw <span data-v="reliefinn"></span> innings per team in 2026. Pulling every starter after batter 18 adds about two more relievers' full workload, and those would be the eighth and ninth arms on the staff, not the best ones.</p>
+      <div class="slider">
+        <label for="cut">Pull every starter after batter <span class="cut-v mono">18</span></label>
+        <input id="cut" type="range" min="15" max="27" step="1" value="18">
+        <div class="ticks" aria-hidden="true"><span>15</span><span>18</span><span>21</span><span>24</span><span>27</span></div>
+      </div>
+      <div class="trade-out" aria-live="polite">
+        <div><b class="k-late t-runs">6.3</b><span>runs saved per team</span></div>
+        <div><b class="k-pen t-inn">148</b><span>extra bullpen innings per team</span></div>
+      </div>
+    </div>
+    <figure class="chart" id="c5">
+      <svg viewBox="0 0 720 420" role="img" aria-label="Two panels sharing a cutoff axis from batter 15 to 27. Top: runs saved per team, flat near 6 runs through batter 19 then falling to zero by batter 24. Bottom: extra bullpen innings needed, falling from about 240 at batter 15 to near zero at 27."></svg>
+      <figcaption>If every starter had been pulled after the same batter all season, 2026. Past batter 24 the line only describes starters who were pitching well enough to stay. The runs figure is probably too high: it assumes the extra innings would be pitched as well as replacement relievers pitch now. Band is a 95% interval.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CLOSE: the final box score -->
+<section id="final" class="final has-bg" data-sc-act="flow" data-bug="pen" data-chapter="Final">
+  <div class="bg bg--soft" data-sc-parallax="-0.05" aria-hidden="true"><img src="assets/08-mound.webp" width="1920" height="1072" alt="" loading="lazy"></div>
+  <div class="sc-wrap">
+    <article class="boxscore" data-sc-in data-sc-stagger="70">
+      <span class="final-tag">Final · 2026</span>
+      <h2 class="ch-title">Managers are about three batters late</h2>
+      <p class="verdict">They watch the right signal. The third trip is where starters fall behind the bullpen, and managers react to it, just a few batters too slowly. The cost is real but small, and getting it back would take nearly <span data-v="inn18b"></span> more bullpen innings per team.</p>
+      <table class="linescore">
+        <thead><tr><th scope="col">Per team, 2026</th><th scope="col">Batters</th><th scope="col">Runs lost</th><th scope="col">Bullpen inn. to fix</th></tr></thead>
+        <tbody>
+          <tr><td><span class="ink-late">Third trip, batters 19 to 21</span></td><td data-v="b1921n"></td><td class="big k-late" data-v="r1921"></td><td data-v="i1921"></td></tr>
+          <tr><td><span class="ink-late">Third trip, batters 22 and on</span></td><td data-v="b22n"></td><td class="big k-late" data-v="r22"></td><td data-v="i22"></td></tr>
+          <tr><td><b>Total</b></td><td data-v="ballN"></td><td class="big" data-v="bill3"></td><td class="k-pen big" data-v="inn18c"></td></tr>
+        </tbody>
+      </table>
+      <p class="calls-head">Cash was right. <span class="k-late">Thomson waited too long.</span></p>
+      <div class="calls">
+        <article class="vcard vcard--snell">
+          <figure><img src="assets/snell.webp" width="800" height="1000" alt="Blake Snell" loading="lazy"><figcaption>Keith Allison, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></figcaption></figure>
+          <div><span class="chip">Right call</span>
+            <h3>Cash pulls Snell after 18</h3>
+            <p class="small">Snell never faced batter 19, so the Rays skipped every batter on the bill: the <span data-v="r1924b"></span> runs per team that 2026 starters gave back on batters 19 to 24. The Dodgers scored off the bullpen and won anyway. A right call can still lose a game.</p></div>
+        </article>
+        <article class="vcard vcard--sanchez">
+          <figure><img src="assets/sanchez.webp" width="800" height="1000" alt="Cristopher Sánchez" loading="lazy"><figcaption>Ryannwiki, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
+          <div><span class="chip">Too late</span>
+            <h3>Thomson leaves Sánchez in through 24</h3>
+            <p class="small">Six third-trip batters, all of them in the expensive stretch. A starter who is dealing can earn that leash, and the ones who reach batter 25 usually have. On average, though, a 2026 starter facing batters 19 to 24 allowed <span data-v="p1924"></span> more runs per 100 than the reliever who would have replaced him. Sánchez's 24th batter doubled in two runs.</p></div>
+        </article>
+      </div>
+      <p class="footnote small">Not a one-year fluke: the same count for 2024 and 2025 gives <span data-v="b24"></span> and <span data-v="b25"></span> runs per team.</p>
+    </article>
+  </div>
+</section>
+
+<section class="colophon">
+  <div class="sc-wrap cols">
+    <div>
+      <h3>How this was built</h3>
+      <p>Every regular-season pitch from 2026, <span data-v="games2"></span> games, from Baseball Savant through pybaseball. The starter is each team's first pitcher of the game. Managers come from Retrosheet game logs; managers match in every game and starters agree with Retrosheet's in every game.</p>
+      <p>Run values are Statcast's change in run expectancy on each plate appearance, adjusted for hitter quality. A start is left out if it ended in a blowout (margin of 6 or more), lasted under 50 pitches, included a fastball drop of 3 mph or more, or was a complete game. Each team's replacement-reliever rate is its season average, pulled toward the league average by 400 batters. Every number here is a count or an average of what happened; there is no predictive model.</p>
+      <p>Photos of Blake Snell and Cristopher Sánchez come from Wikimedia Commons under Creative Commons licences, credited on each photo. Every other photograph on this page is an AI-generated illustration, not a real game or player.</p>
+      <p>The October games come from MLB's play-by-play records. Analysis: <a href="../PP2.ipynb">PP2.ipynb</a>. Page data: <a href="../src/build_site_data.py">src/build_site_data.py</a>.</p>
+      <h3 style="margin-top: var(--sc-6)">What this doesn't cover</h3>
+      <ul>
+        <li>Why a pitcher came out. Statcast doesn't record injuries or intent.</li>
+        <li>Who was rested. Each team's typical replacement reliever stands in for whoever was available that night.</li>
+        <li>Pulling a starter too early. Those batters never faced him, so there is nothing to measure.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The numbers behind each chart</h3>
+      <details><summary>When starters leave</summary><table id="t1"></table></details>
+      <details><summary>What managers react to</summary><table id="t2"></table></details>
+      <details><summary>Is the third trip worse?</summary><table id="t3"></table></details>
+      <details><summary>The bill</summary><table id="t4"></table></details>
+      <details><summary>Who goes deep</summary><table id="t6"></table></details>
+      <details><summary>The trade-off</summary><table id="t5"></table></details>
+      <p style="margin-top: var(--sc-6)">The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org">www.retrosheet.org</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="data.js"></script>
+<script src="scrollcraft.js"></script>
+<script>
+(function () {
+  'use strict';
+  var D = window.PP_DATA, F = D.feature;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
+  var COL = { fresh: '#3B8CF0', late: '#EE7428', pen: '#1FB07A', chalk: '#F3EFE6', soft: '#A9B5C8', surface: '#0A1120' };
+
+  /* ---------------------------------------------------------- helpers */
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function f1(x) { return x.toFixed(1); }
+  function pct(x, d) { return (x * 100).toFixed(d == null ? 0 : d) + '%'; }
+  function sgn(x, d) { return (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d == null ? 2 : d); }
+  function setV(name, val) { document.querySelectorAll('[data-v="' + name + '"]').forEach(function (n) { n.textContent = val; }); }
+  function prog(sec) { var v = parseFloat(sec.style.getPropertyValue('--sc-p')); return isNaN(v) ? 0 : v; }
+  function fillTable(id, head, rows) {
+    var t = document.getElementById(id), h = '<thead><tr>' + head.map(function (c) { return '<th scope="col">' + c + '</th>'; }).join('') + '</tr></thead><tbody>';
+    rows.forEach(function (r) { h += '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; });
+    t.innerHTML = h + '</tbody>';
+  }
+
+  /* ------------------------------------------------------- the numbers */
+  var W = D.workload;
+  var exitBF = D.exit_bf;
+  var mode = exitBF.reduce(function (a, r) { return (r.strategic + r.other) > (a.strategic + a.other) ? r : a; });
+  var hz = D.hazard.filter(function (r) { return r.season === F; });
+  function hzAt(t, b) { var r = hz.find(function (x) { return x.tto_b === t && x.pc_bin === b; }); return r ? r.hazard : null; }
+  var cmp = {}; D.compare.filter(function (r) { return r.season === F; }).forEach(function (r) { cmp[r.group] = r; });
+  var s12 = cmp['Starter, 1st-2nd time'], s3 = cmp['Starter, 3rd time'], rep = cmp['Replacement reliever'];
+  var gap = s3.runs_per_100PA - rep.runs_per_100PA;
+  var bs = {}; D.by_season.forEach(function (r) { bs[r.season] = r; });
+  var billF = bs[F];
+  var perBF = D.per_bf.filter(function (r) { return r.bf <= 24; }).map(function (r) { return { bf: String(r.bf), n: r.bf, runs: r.runs_per_team, se: r.se, bat: r.batters_per_team }; });
+  var tail = D.per_bf.filter(function (r) { return r.bf >= 25; });
+  // 25+: one pooled bar. Few starts get there, and the ones that do are going well (see #survivors).
+  perBF.push({ bf: '25+', n: 25, surv: true, runs: tail.reduce(function (s, r) { return s + r.runs_per_team; }, 0),
+               se: Math.sqrt(tail.reduce(function (s, r) { return s + r.se * r.se; }, 0)),
+               bat: tail.reduce(function (s, r) { return s + r.batters_per_team; }, 0) });
+  var SV = D.surv, SVG = {}; D.survivors.forEach(function (r) { SVG[r.group] = r; });
+  var total = perBF.reduce(function (s, r) { return s + r.runs; }, 0);
+  function sumRuns(a, b) { return perBF.filter(function (r) { return r.n >= a && r.n <= b; }).reduce(function (s, r) { return s + r.runs; }, 0); }
+  function sumBat(a, b) { return perBF.filter(function (r) { return r.n >= a && r.n <= b; }).reduce(function (s, r) { return s + r.bat; }, 0); }
+  var r1921 = sumRuns(19, 21), r22 = sumRuns(22, 99);
+  var BFI = D.bf_per_inn;
+  var rules = D.rules_full;
+  var rule18 = rules.find(function (r) { return r.pull_after_bf === 18; });
+
+  setV('games', D.validation.games.toLocaleString('en-US'));
+  setV('games2', D.validation.games.toLocaleString('en-US'));
+  setV('outings', D.validation.outings.toLocaleString('en-US'));
+  setV('share3', pct(W.share3tto));
+  setV('pitches', f1(W.pitches));
+  setV('bf', f1(W.bf));
+  setV('mode', mode.bf);
+  setV('hzratio', (hzAt(3, 70) / hzAt(2, 70)).toFixed(1) + '×');
+  setV('hz2', pct(hzAt(2, 70), 1)); setV('hz3', pct(hzAt(3, 70), 1)); setV('hz100', pct(hzAt(3, 100)));
+  setV('gap', gap.toFixed(2));
+  setV('innper', Math.round(100 / gap / BFI));
+  setV('own', sgn(billF.tto3_vs_own_baseline));
+  setV('bill', f1(billF.runs_per_team)); setV('bill4', f1(billF.runs_per_team)); setV('bill2', f1(billF.runs_per_team)); setV('bill3', f1(billF.runs_per_team));
+  setV('billci', f1(billF.lo) + ' to ' + f1(billF.hi));
+  setV('wins', (billF.runs_per_team / 10).toFixed(1));
+  setV('share1921', Math.round(r1921 / total * 3) === 2 ? 'Two-thirds' : pct(r1921 / total));
+  setV('inn18', Math.round(rule18.extra_relief_innings_per_team));
+  setV('inn18b', Math.round(rule18.extra_relief_innings_per_team));
+  setV('inn18c', Math.round(rule18.extra_relief_innings_per_team));
+  setV('reliefinn', Math.round(D.relief_inn[String(F)]));
+  setV('b1921n', Math.round(sumBat(19, 21))); setV('b22n', Math.round(sumBat(22, 99))); setV('ballN', Math.round(sumBat(19, 99)));
+  setV('r1921', f1(r1921)); setV('r22', f1(r22));
+  setV('share25', pct(SV.share25)); setV('share25b', pct(SV.share25));
+  setV('pc25', Math.round(SVG['went to 25+'].pitches_before_19) + ' pitches'); setV('pc2224', Math.round(SVG['ended 22-24'].pitches_before_19));
+  setV('ci25', sgn(SV.per100_25p - 1.96 * SV.se_25p, 1) + ' to ' + sgn(SV.per100_25p + 1.96 * SV.se_25p, 1));
+  setV('p1924', f1(SV.per100_19_24)); setV('r1924b', f1(sumRuns(19, 24)));
+  setV('i1921', Math.round(sumBat(19, 21) / BFI)); setV('i22', Math.round(sumBat(22, 99) / BFI));
+  setV('b24', f1(bs[2024].runs_per_team)); setV('b25', f1(bs[2025].runs_per_team));
+
+  /* ------------------------------------------------------------ tooltip */
+  var tip = document.querySelector('.tip');
+  document.addEventListener('pointerover', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.classList.remove('on'); return; }
+    tip.innerHTML = t.getAttribute('data-tip'); tip.classList.add('on');
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!tip.classList.contains('on')) return;
+    var x = e.clientX + 14, y = e.clientY + 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  document.addEventListener('scroll', function () { tip.classList.remove('on'); }, { passive: true });
+
+  /* --------------------------------------------------------- hero load-in */
+  if (!reduce) {
+    var heroImgs = Array.prototype.slice.call(document.querySelectorAll('.hero img'));
+    Promise.all(heroImgs.map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); }))
+      .then(function () { requestAnimationFrame(function () { document.documentElement.classList.add('loaded'); }); });
+    setTimeout(function () { document.documentElement.classList.add('loaded'); }, 2500);
+  }
+
+  /* ====================================================== CHART 1 ===== */
+  var c1Bars = [], c1Note;
+  (function () {
+    var svg = document.querySelector('#c1 svg');
+    var L = 46, R = 708, T = 44, B = 296, n = exitBF.length;
+    var maxV = 690, bw = (R - L) / n;
+    var y = function (v) { return B - v / maxV * (B - T); };
+    var g = el('g', { class: 'grid' }, svg);
+    [200, 400, 600].forEach(function (v) { el('line', { x1: L, x2: R, y1: y(v), y2: y(v) }, g); el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, svg, v); });
+    // trip bands
+    [[1, 9, '1st time', COL.fresh], [10, 18, '2nd time', COL.fresh], [19, 27, '3rd time', COL.late], [28, 32, '4th', COL.late]].forEach(function (b) {
+      var x0 = L + (b[0] - 1) * bw, x1 = L + b[1] * bw;
+      el('rect', { x: x0 + 2, y: T - 30, width: x1 - x0 - 4, height: 3, rx: 1.5, fill: b[3] }, svg);
+      el('text', { x: (x0 + x1) / 2, y: T - 14, 'text-anchor': 'middle', class: 't-ink' }, svg, b[2]);
+      if (b[0] > 1) el('line', { x1: x0, x2: x0, y1: T - 30, y2: B, stroke: 'rgba(243,239,230,0.16)', 'stroke-dasharray': '3 4' }, svg);
+    });
+    exitBF.forEach(function (r, i) {
+      var x = L + i * bw + 1, w = bw - 2, col = r.bf <= 18 ? COL.fresh : COL.late;
+      var grp = el('g', { class: 'grow' }, svg);
+      var hs = B - y(r.strategic), ho = B - y(r.other);
+      el('rect', { x: x, y: B - hs, width: w, height: Math.max(hs, 0), fill: col, rx: Math.min(3, hs / 2) }, grp);
+      el('rect', { x: x, y: B - hs - ho - (hs > 0 ? 2 : 0), width: w, height: Math.max(ho, 0), fill: col, opacity: 0.32, rx: Math.min(3, ho / 2) }, grp);
+      var hit = el('rect', { x: x - 1, y: T, width: bw, height: B - T, fill: 'transparent' }, svg);
+      hit.setAttribute('data-tip', '<b>Left after batter ' + r.bf + (r.bf === 32 ? '+' : '') + '</b><br>' + (r.strategic + r.other) + ' starts<br>' + r.other + ' probably not strategic');
+      c1Bars.push(grp);
+    });
+    el('line', { x1: L, x2: R, y1: B, y2: B, class: 'axis' }, svg);
+    [1, 9, 18, 27, 32].forEach(function (b) { el('text', { x: L + (b - 0.5) * bw, y: B + 18, 'text-anchor': 'middle' }, svg, b === 32 ? '32+' : b); });
+    el('text', { x: (L + R) / 2, y: B + 40, 'text-anchor': 'middle' }, svg, 'Batters faced when the starter left');
+    var mi = exitBF.indexOf(mode), mx = L + (mi + 0.5) * bw, my = y(mode.strategic + mode.other) - 10;
+    c1Note = el('g', { class: 'fade', opacity: 0 }, svg);
+    el('text', { x: mx + 16, y: my - 14, class: 't-strong' }, c1Note, 'Peak: batter ' + mode.bf);
+    el('path', { d: 'M' + (mx + 14) + ' ' + (my - 12) + ' L' + mx + ' ' + (my + 2), stroke: COL.chalk, 'stroke-width': 1.5 }, c1Note);
+    fillTable('t1', ['Batters faced', 'Strategic exits', 'Other exits'], exitBF.map(function (r) { return [r.bf, r.strategic, r.other]; }));
+  })();
+  function drawC1(p) {
+    var n = c1Bars.length;
+    c1Bars.forEach(function (g, i) {
+      var t = reduce ? 1 : clamp((p - 0.04 - i * 0.017) / 0.22, 0, 1);
+      t = 1 - Math.pow(1 - t, 3);
+      g.style.transform = 'scaleY(' + t.toFixed(3) + ')';
+    });
+    c1Note.setAttribute('opacity', reduce || p > 0.72 ? 1 : 0);
+  }
+
+  /* ====================================================== CHART 2 ===== */
+  var c2Lines = [], c2Dots = [];
+  (function () {
+    var svg = document.querySelector('#c2 svg');
+    var L = 50, R = 690, T = 24, B = 320;
+    var x = function (pc) { return L + (pc - 40) / 70 * (R - L); };
+    var y = function (h) { return B - h / 0.75 * (B - T); };
+    var g = el('g', { class: 'grid' }, svg);
+    [0.25, 0.5, 0.75].forEach(function (v) { el('line', { x1: L, x2: R, y1: y(v), y2: y(v) }, g); el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, svg, pct(v)); });
+    el('text', { x: L - 8, y: B + 4, 'text-anchor': 'end' }, svg, '0%');
+    // the 70-79 comparison band
+    el('rect', { x: x(70), y: T, width: x(80) - x(70), height: B - T, fill: 'rgba(243,239,230,0.05)' }, svg);
+    el('text', { x: x(75), y: T + 14, 'text-anchor': 'middle', class: 't-ink' }, svg, '70 to 79');
+    el('line', { x1: L, x2: R, y1: B, y2: B, class: 'axis' }, svg);
+    [40, 50, 60, 70, 80, 90, 100, 110].forEach(function (v) { el('text', { x: x(v), y: B + 18, 'text-anchor': 'middle' }, svg, v); });
+    el('text', { x: (L + R) / 2, y: B + 40, 'text-anchor': 'middle' }, svg, 'Pitches thrown after the batter');
+    [[2, COL.fresh, '2nd time through'], [3, COL.late, '3rd time through']].forEach(function (s) {
+      var pts = hz.filter(function (r) { return r.tto_b === s[0] && r.pc_bin >= 40; }).map(function (r) { return [x(r.pc_bin + 5), y(r.hazard), r]; });
+      var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+      var path = el('path', { d: d, fill: 'none', stroke: s[1], 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', pathLength: 1, class: 'draw' }, svg);
+      c2Lines.push(path);
+      pts.forEach(function (p, i) {
+        var c = el('circle', { cx: p[0], cy: p[1], r: 5, fill: s[1], stroke: COL.surface, 'stroke-width': 2, class: 'fade', opacity: 0 }, svg);
+        c2Dots.push([c, (i + 0.5) / pts.length, c2Lines.length - 1]);
+        var hit = el('circle', { cx: p[0], cy: p[1], r: 14, fill: 'transparent' }, svg);
+        hit.setAttribute('data-tip', '<b>' + s[2] + '</b><br>' + p[2].pc_bin + ' to ' + (p[2].pc_bin + 9) + ' pitches<br>Pulled after ' + pct(p[2].hazard, 1) + ' of batters<br>' + p[2].n.toLocaleString('en-US') + ' batters');
+      });
+      var last = pts[pts.length - 1];
+      var lab = el('text', { x: last[0] + (s[0] === 3 ? -10 : 12), y: last[1] + (s[0] === 3 ? -2 : 18), 'text-anchor': s[0] === 3 ? 'end' : 'start', class: 't-strong fade', opacity: 0 }, svg, s[2]);
+      c2Dots.push([lab, 1, c2Lines.length - 1]);
+    });
+    fillTable('t2', ['Pitches', '2nd time', '3rd time'], [50, 60, 70, 80, 90, 100].map(function (b) {
+      var a = hzAt(2, b), c = hzAt(3, b); return [b + ' to ' + (b + 9), a == null ? 'n/a' : pct(a, 1), c == null ? 'n/a' : pct(c, 1)];
+    }));
+  })();
+  function drawC2(p) {
+    var t = reduce ? 1 : clamp((p - 0.28) / 0.32, 0, 1);
+    t = 1 - Math.pow(1 - t, 2);
+    c2Lines.forEach(function (l) { l.style.strokeDashoffset = (1 - t).toFixed(4); });
+    c2Dots.forEach(function (d) { d[0].setAttribute('opacity', t >= d[1] - 0.001 ? 1 : 0); });
+  }
+
+  /* ====================================================== CHART 3 ===== */
+  (function () {
+    var svg = document.querySelector('#c3 svg');
+    var L = 40, R = 690, T = 52, B = 262;
+    var x = function (v) { return L + (v + 1.75) / 2.75 * (R - L); };
+    var rows = [[s12, COL.fresh, 'Starter, trips 1 and 2'], [s3, COL.late, 'Starter, trip 3'], [rep, COL.pen, 'Replacement reliever']];
+    var g = el('g', { class: 'grid' }, svg);
+    [-1.5, -1, -0.5, 0.5, 1].forEach(function (v) { el('line', { x1: x(v), x2: x(v), y1: T - 6, y2: B }, g); el('text', { x: x(v), y: B + 18, 'text-anchor': 'middle' }, svg, sgn(v, 1)); });
+    el('line', { x1: x(0), x2: x(0), y1: T - 14, y2: B, stroke: 'rgba(243,239,230,0.45)', 'stroke-dasharray': '4 4' }, svg);
+    el('text', { x: x(0), y: B + 18, 'text-anchor': 'middle', class: 't-ink' }, svg, '0');
+    el('text', { x: x(0), y: T - 20, 'text-anchor': 'middle', class: 't-ink' }, svg, 'League average');
+    el('text', { x: L, y: B + 40 }, svg, '← better for the pitcher');
+    el('text', { x: R, y: B + 40, 'text-anchor': 'end' }, svg, 'worse →');
+    el('text', { x: (L + R) / 2, y: B + 58, 'text-anchor': 'middle' }, svg, 'Runs per 100 batters vs league average');
+    rows.forEach(function (r, i) {
+      var yy = T + 34 + i * 66, v = r[0].runs_per_100PA, se = r[0].se;
+      el('text', { x: L, y: yy - 16, class: 't-ink' }, svg, r[2]);
+      el('line', { x1: x(v - 1.96 * se), x2: x(v + 1.96 * se), y1: yy, y2: yy, stroke: r[1], 'stroke-width': 2.5, 'stroke-linecap': 'round' }, svg);
+      el('circle', { cx: x(v), cy: yy, r: 8, fill: r[1], stroke: COL.surface, 'stroke-width': 2.5 }, svg);
+      el('text', { x: x(v), y: yy + 28, 'text-anchor': 'middle', class: 't-ink' }, svg, sgn(v));
+      var hit = el('rect', { x: L, y: yy - 30, width: R - L, height: 60, fill: 'transparent' }, svg);
+      hit.setAttribute('data-tip', '<b>' + r[2] + '</b><br>' + sgn(v) + ' runs per 100 batters<br>95% interval ' + sgn(v - 1.96 * se) + ' to ' + sgn(v + 1.96 * se) + '<br>' + r[0].PAs.toLocaleString('en-US') + ' batters');
+    });
+    // bracket: the gap between 3rd time and the reliever
+    var yb = T + 34 + 2 * 66 + 38, xa = x(rep.runs_per_100PA), xb = x(s3.runs_per_100PA);
+    el('path', { d: 'M' + xa + ' ' + (yb - 6) + ' V' + yb + ' H' + xb + ' V' + (yb - 6), fill: 'none', stroke: COL.chalk, 'stroke-width': 1.5 }, svg);
+    el('text', { x: xb + 10, y: yb + 4, class: 't-strong' }, svg, 'Gap ' + gap.toFixed(2));
+    svg.setAttribute('viewBox', '0 0 720 340');
+    fillTable('t3', ['Group', 'Runs / 100', '95% interval', 'Batters'], rows.map(function (r) {
+      var v = r[0].runs_per_100PA, se = r[0].se; return [r[2], sgn(v), sgn(v - 1.96 * se) + ' to ' + sgn(v + 1.96 * se), r[0].PAs.toLocaleString('en-US')];
+    }));
+  })();
+
+  /* ============================================= CHART 4: THE BILL ==== */
+  var c4 = { bars: [], rings: [], sanchez: null, bracket: null };
+  (function () {
+    var svg = document.querySelector('#c4 svg');
+    var L = 64, R = 740, T = 70, B = 330, n = perBF.length, bw = (R - L) / n;
+    var lo = -0.8, hi = 4.0;
+    var y = function (v) { return B - (v - lo) / (hi - lo) * (B - T); };
+    var g = el('g', { class: 'grid' }, svg);
+    [1, 2, 3, 4].forEach(function (v) { el('line', { x1: L, x2: R, y1: y(v), y2: y(v) }, g); el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, svg, '+' + v); });
+    el('line', { x1: L, x2: R, y1: y(0), y2: y(0), class: 'axis' }, svg);
+    el('text', { x: L - 8, y: y(0) + 4, 'text-anchor': 'end' }, svg, '0');
+    el('text', { x: 6, y: T - 54 }, svg, 'Extra runs per team, vs replacement reliever');
+    perBF.forEach(function (r, i) {
+      var cx = L + (i + 0.5) * bw, w = bw * 0.62, v = r.runs;
+      var top = v >= 0 ? y(v) : y(0), h = Math.abs(y(v) - y(0));
+      var bar = r.surv
+        ? el('rect', { x: cx - w / 2, y: top, width: w, height: Math.max(h, 3), rx: 4, fill: 'rgba(238,116,40,0.12)', stroke: COL.late, 'stroke-width': 2, 'stroke-dasharray': '4 3', class: 'bar4' + (v < 0 ? ' neg' : '') }, svg)
+        : el('rect', { x: cx - w / 2, y: top, width: w, height: Math.max(h, 1.5), rx: 4, fill: COL.late, class: 'bar4' + (v < 0 ? ' neg' : '') }, svg);
+      var wl = y(v + 1.96 * r.se), wh = y(v - 1.96 * r.se);
+      var ring = el('g', { class: 'ring4' }, svg);
+      el('line', { x1: cx, x2: cx, y1: wl, y2: wh, stroke: 'rgba(243,239,230,0.45)', 'stroke-width': 1.5 }, ring);
+      el('line', { x1: cx - 6, x2: cx + 6, y1: wl, y2: wl, stroke: 'rgba(243,239,230,0.45)', 'stroke-width': 1.5 }, ring);
+      el('line', { x1: cx - 6, x2: cx + 6, y1: wh, y2: wh, stroke: 'rgba(243,239,230,0.45)', 'stroke-width': 1.5 }, ring);
+      el('text', { x: cx, y: (v >= 0 ? Math.min(wl, top) : wl) - 8, 'text-anchor': 'middle', class: 't-ink' }, ring, sgn(v, 1));
+      el('text', { x: cx, y: B + 20, 'text-anchor': 'middle', class: 't-ink' }, svg, r.bf);
+      var hit = el('rect', { x: cx - bw / 2, y: T, width: bw, height: B - T, fill: 'transparent' }, svg);
+      hit.setAttribute('data-tip', '<b>Batter ' + r.bf + '</b><br>' + sgn(v) + ' runs per team<br>95% interval ' + sgn(v - 1.96 * r.se) + ' to ' + sgn(v + 1.96 * r.se) + '<br>' + Math.round(r.bat) + ' batters per team' + (r.surv ? '<br>Only ' + pct(SV.share25) + ' of starts got here, mostly ones going well' : ''));
+      if (r.surv) {
+        c4.surv = el('g', { class: 'fade', opacity: 0 }, svg);
+        el('text', { x: cx, y: y(2.75), 'text-anchor': 'middle', class: 't-strong' }, c4.surv, 'Survivors');
+        el('text', { x: cx, y: y(2.75) + 17, 'text-anchor': 'middle', class: 't-ink', style: 'font-size:11px' }, c4.surv, 'only ' + pct(SV.share25) + ' of starts');
+      }
+      c4.bars.push(bar); c4.rings.push(ring);
+    });
+    el('text', { x: (L + R) / 2, y: B + 44, 'text-anchor': 'middle' }, svg, 'Batter number in the start (third trip = 19 to 27)');
+    // Snell: pulled after 18, i.e. at the left edge of batter 19
+    var sx = L - 2;
+    el('line', { x1: sx, x2: sx, y1: T - 18, y2: B, stroke: COL.fresh, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg);
+    el('text', { x: sx + 8, y: y(-0.5), class: 't-strong' }, svg, 'Snell pulled here, 2020');
+    // Sanchez: faced batter 24
+    var i24 = perBF.findIndex(function (r) { return r.n === 24; }), zx = L + (i24 + 0.5) * bw;
+    c4.sanchez = el('g', { class: 'fade', opacity: 0 }, svg);
+    el('line', { x1: zx, x2: zx, y1: T - 18, y2: y(perBF[i24].runs + 1.96 * perBF[i24].se) - 24, stroke: COL.chalk, 'stroke-width': 1.5 }, c4.sanchez);
+    el('text', { x: zx, y: T - 24, 'text-anchor': 'middle', class: 't-strong' }, c4.sanchez, 'Sánchez’s last batter, 2025');
+    // bracket over 19-21
+    c4.bracket = el('g', { class: 'fade', opacity: 0 }, svg);
+    var bx0 = L + 4, bx1 = L + 3 * bw - 4, by = B + 56;
+    el('path', { d: 'M' + bx0 + ' ' + (by - 6) + ' V' + by + ' H' + bx1 + ' V' + (by - 6), fill: 'none', stroke: COL.late, 'stroke-width': 2 }, c4.bracket);
+    el('text', { x: (bx0 + bx1) / 2, y: by + 18, 'text-anchor': 'middle', class: 't-strong' }, c4.bracket, f1(r1921) + ' of ' + f1(total) + ' runs');
+    svg.setAttribute('viewBox', '0 0 760 410');
+    fillTable('t4', ['Batter', 'Runs / team', '95% interval', 'Batters / team'], perBF.map(function (r) {
+      return [r.bf, sgn(r.runs), sgn(r.runs - 1.96 * r.se) + ' to ' + sgn(r.runs + 1.96 * r.se), Math.round(r.bat)];
+    }));
+  })();
+  var roN = document.querySelector('.ro-n'), roThis = document.querySelector('.ro-this'), roSum = document.querySelector('.ro-sum'),
+      meter = document.querySelector('.meter i'), billEnd = document.querySelector('.bill-end');
+  var lastStep = -2;
+  function billStep(p) {
+    // 7 bars across p 0.06..0.80, then the summary.
+    return reduce ? perBF.length - 1 : clamp(Math.floor((p - 0.06) / 0.105), -1, perBF.length - 1);
+  }
+  function drawC4(p) {
+    var k = billStep(p);
+    if (k === lastStep) return;
+    lastStep = k;
+    var sum = 0;
+    c4.bars.forEach(function (b, i) {
+      var on = i <= k;
+      b.classList.toggle('on', on); c4.rings[i].classList.toggle('on', on);
+      b.classList.toggle('cur', i === k && p < 0.82);
+      if (on) sum += perBF[i].runs;
+    });
+    var r = perBF[Math.max(k, 0)];
+    roN.textContent = k < 0 ? '19' : r.bf;
+    roThis.textContent = k < 0 ? 'stepping in' : sgn(r.runs) + ' runs';
+    roSum.textContent = f1(Math.max(sum, 0));
+    meter.style.transform = 'scaleX(' + clamp(sum / 7, 0, 1).toFixed(3) + ')';
+    c4.sanchez.setAttribute('opacity', k >= 5 ? 1 : 0);
+    if (c4.surv) c4.surv.setAttribute('opacity', k >= 6 ? 1 : 0);
+    var done = reduce || p > 0.8;
+    c4.bracket.setAttribute('opacity', done ? 1 : 0);
+    billEnd.classList.toggle('on', done);
+  }
+
+  /* ======================================= COLD OPEN: batter strips == */
+  document.querySelectorAll('.strip').forEach(function (st) {
+    var pull = +st.getAttribute('data-pull');
+    for (var i = 1; i <= 27; i++) {
+      var d = document.createElement('i');
+      d.style.setProperty('--i', i);
+      d.className = i > pull ? 'x' : i <= 18 ? 'f' : 'l';
+      st.appendChild(d);
+    }
+  });
+
+  /* ======================================= CHART 6: SURVIVORS ======== */
+  (function () {
+    var svg = document.querySelector('#c6 svg');
+    var L = 40, R = 560, lo = -5, hi = 6;
+    var x = function (v) { return L + (v - lo) / (hi - lo) * (R - L); };
+    var rows = [['ended 19-21', 'Pulled at batter 19 to 21', false], ['ended 22-24', 'Pulled at batter 22 to 24', false], ['went to 25+', 'Went on to batter 25 or later', true]];
+    var g = el('g', { class: 'grid' }, svg);
+    [-4, -2, 2, 4, 6].forEach(function (v) { el('line', { x1: x(v), x2: x(v), y1: 40, y2: 250 }, g); el('text', { x: x(v), y: 272, 'text-anchor': 'middle' }, svg, sgn(v, 0)); });
+    el('line', { x1: x(0), x2: x(0), y1: 30, y2: 250, stroke: COL.pen, 'stroke-width': 2 }, svg);
+    el('text', { x: x(0), y: 272, 'text-anchor': 'middle' }, svg, '0');
+    el('text', { x: x(0) + 6, y: 26, class: 't-strong', fill: COL.pen, style: 'fill:' + COL.pen }, svg, 'Replacement reliever');
+    el('text', { x: 6, y: 294 }, svg, 'Runs per 100 batters vs replacement reliever, batters 19 to 21');
+    el('text', { x: 700, y: 26, 'text-anchor': 'end', class: 't-ink', style: 'font-size:11px' }, svg, 'Pitches before batter 19');
+    rows.forEach(function (row, i) {
+      var r = SVG[row[0]], v = r.runs_per_100, se = r.se, cy = 76 + i * 72;
+      el('text', { x: L, y: cy - 20, class: 't-strong' }, svg, row[1]);
+      el('line', { x1: x(v - 1.96 * se), x2: x(v + 1.96 * se), y1: cy, y2: cy, stroke: 'rgba(243,239,230,0.45)', 'stroke-width': 1.5 }, svg);
+      var dot = el('circle', { cx: x(v), cy: cy, r: 9, fill: row[2] ? 'rgba(238,116,40,0.12)' : COL.late, stroke: row[2] ? COL.late : COL.surface, 'stroke-width': row[2] ? 2.5 : 2, 'stroke-dasharray': row[2] ? '4 3' : 'none', class: 'sdot' }, svg);
+      dot.style.setProperty('--dx', (x(0) - x(v)) + 'px');
+      el('text', { x: x(v), y: cy + 28, 'text-anchor': 'middle', class: 't-ink' }, svg, sgn(v, 1));
+      el('text', { x: 700, y: cy + 5, 'text-anchor': 'end', class: 't-ink' }, svg, Math.round(r.pitches_before_19));
+      var hit = el('rect', { x: L, y: cy - 34, width: 660, height: 64, fill: 'transparent' }, svg);
+      hit.setAttribute('data-tip', '<b>' + row[1] + '</b><br>' + sgn(v) + ' runs per 100 batters on batters 19 to 21<br>95% interval ' + sgn(v - 1.96 * se) + ' to ' + sgn(v + 1.96 * se) + '<br>' + r.starts.toLocaleString('en-US') + ' starts, ' + Math.round(r.pitches_before_19) + ' pitches before batter 19');
+    });
+    svg.setAttribute('viewBox', '0 0 720 304');
+    fillTable('t6', ['Where the start ended', 'Runs / 100, batters 19-21', '95% interval', 'Starts', 'Pitches before 19'], rows.map(function (row) {
+      var r = SVG[row[0]]; return [row[1], sgn(r.runs_per_100), sgn(r.runs_per_100 - 1.96 * r.se) + ' to ' + sgn(r.runs_per_100 + 1.96 * r.se), r.starts.toLocaleString('en-US'), Math.round(r.pitches_before_19)];
+    }));
+  })();
+
+  /* ============================================== CHART 5: TRADE-OFF == */
+  var c5 = {};
+  (function () {
+    var svg = document.querySelector('#c5 svg');
+    var L = 60, R = 690, x = function (k) { return L + (k - 15) / 12 * (R - L); };
+    // top panel: runs saved
+    var T1 = 34, B1 = 176, y1 = function (v) { return B1 - v / 12 * (B1 - T1); };
+    el('text', { x: 6, y: T1 - 14, class: 't-ink' }, svg, 'Runs saved per team');
+    var g = el('g', { class: 'grid' }, svg);
+    [4, 8, 12].forEach(function (v) { el('line', { x1: L, x2: R, y1: y1(v), y2: y1(v) }, g); el('text', { x: L - 8, y: y1(v) + 4, 'text-anchor': 'end' }, svg, v); });
+    el('line', { x1: L, x2: R, y1: y1(0), y2: y1(0), class: 'axis' }, svg);
+    el('text', { x: L - 8, y: y1(0) + 4, 'text-anchor': 'end' }, svg, '0');
+    var up = rules.map(function (r) { return x(r.pull_after_bf) + ' ' + y1(r.runs_saved_per_team + 1.96 * r.se); });
+    var dn = rules.slice().reverse().map(function (r) { return x(r.pull_after_bf) + ' ' + y1(Math.max(r.runs_saved_per_team - 1.96 * r.se, -1)); });
+    el('path', { d: 'M' + up.join(' L') + ' L' + dn.join(' L') + ' Z', fill: COL.late, opacity: 0.16 }, svg);
+    el('path', { d: 'M' + rules.map(function (r) { return x(r.pull_after_bf) + ' ' + y1(r.runs_saved_per_team); }).join(' L'), fill: 'none', stroke: COL.late, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    // bottom panel: innings
+    var T2 = 236, B2 = 372, y2 = function (v) { return B2 - v / 250 * (B2 - T2); };
+    el('text', { x: 6, y: T2 - 14, class: 't-ink' }, svg, 'Extra bullpen innings per team');
+    var g2 = el('g', { class: 'grid' }, svg);
+    [100, 200].forEach(function (v) { el('line', { x1: L, x2: R, y1: y2(v), y2: y2(v) }, g2); el('text', { x: L - 8, y: y2(v) + 4, 'text-anchor': 'end' }, svg, v); });
+    el('line', { x1: L, x2: R, y1: B2, y2: B2, class: 'axis' }, svg);
+    c5.bars = [];
+    rules.forEach(function (r) {
+      var cx = x(r.pull_after_bf), w = (R - L) / 12 * 0.62, h = B2 - y2(r.extra_relief_innings_per_team);
+      c5.bars.push(el('rect', { x: cx - w / 2, y: B2 - h, width: w, height: Math.max(h, 1), rx: 4, fill: COL.pen, class: 'fade', opacity: 0.45 }, svg));
+      el('text', { x: cx, y: B2 + 18, 'text-anchor': 'middle' }, svg, r.pull_after_bf);
+      var hit = el('rect', { x: cx - (R - L) / 24, y: T1, width: (R - L) / 12, height: B2 - T1, fill: 'transparent' }, svg);
+      hit.setAttribute('data-tip', '<b>Pull after batter ' + r.pull_after_bf + '</b><br>' + f1(r.runs_saved_per_team) + ' runs saved per team<br>' + Math.round(r.extra_relief_innings_per_team) + ' extra bullpen innings');
+    });
+    el('text', { x: (L + R) / 2, y: B2 + 40, 'text-anchor': 'middle' }, svg, 'Pull every starter after batter');
+    c5.rule = el('line', { y1: T1 - 4, y2: B2, stroke: COL.chalk, 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, svg);
+    c5.dot = el('circle', { r: 7, fill: COL.late, stroke: COL.surface, 'stroke-width': 2.5 }, svg);
+    c5.x = x; c5.y1 = y1;
+    fillTable('t5', ['Pull after', 'Runs saved', '95% interval', 'Bullpen inn.'], rules.map(function (r) {
+      return [r.pull_after_bf, f1(r.runs_saved_per_team), f1(r.runs_saved_per_team - 1.96 * r.se) + ' to ' + f1(r.runs_saved_per_team + 1.96 * r.se), Math.round(r.extra_relief_innings_per_team)];
+    }));
+  })();
+  var cut = document.getElementById('cut'), cutV = document.querySelector('.cut-v'),
+      tRuns = document.querySelector('.t-runs'), tInn = document.querySelector('.t-inn');
+  function setCut(k) {
+    var r = rules.find(function (q) { return q.pull_after_bf === k; });
+    cutV.textContent = k; tRuns.textContent = f1(r.runs_saved_per_team); tInn.textContent = Math.round(r.extra_relief_innings_per_team);
+    var X = c5.x(k);
+    c5.rule.setAttribute('x1', X); c5.rule.setAttribute('x2', X);
+    c5.dot.setAttribute('cx', X); c5.dot.setAttribute('cy', c5.y1(r.runs_saved_per_team));
+    c5.bars.forEach(function (b, i) { b.setAttribute('opacity', rules[i].pull_after_bf === k ? 1 : 0.4); });
+  }
+  cut.addEventListener('input', function () { setCut(+cut.value); });
+  setCut(18);
+
+  /* ============================================ THE SCORE BUG (signature) */
+  var bug = document.querySelector('.bug'), bugN = bug.querySelector('.bug-n'), bugR = bug.querySelector('.bug-r'),
+      bugRuns = bug.querySelector('.bug-runs'), bugTrip = bug.querySelector('.bug-trip'), bugCh = bug.querySelector('.bug-ch'),
+      bases = bug.querySelectorAll('.base'), navA = bug.querySelectorAll('.bug-nav a');
+  var secs = Array.prototype.slice.call(document.querySelectorAll('[data-bug]'));
+  var cumRuns = {}; (function () { var s = 0; perBF.forEach(function (r) { s += r.runs; cumRuns[r.n] = s; }); })();
+  var last = { n: -1, ch: '', trip: '' };
+  function tripOf(n) { return n <= 9 ? 1 : n <= 18 ? 2 : 3; }
+  function ord(t) { return ['', '1st', '2nd', '3rd'][t]; }
+  function updateBug() {
+    var mid = innerHeight * 0.5, cur = secs[0];
+    for (var i = 0; i < secs.length; i++) { if (secs[i].getBoundingClientRect().top <= mid) cur = secs[i]; }
+    var spec = cur.getAttribute('data-bug'), p = prog(cur), n, trip, zero = false, k6 = false;
+    bug.classList.toggle('show', cur !== secs[0] || p > 0.55);
+    if (spec === 'pen') { trip = 'pen'; n = 28; }
+    else if (cur.hasAttribute('data-bug-sync')) { var k = billStep(p); n = k < 0 ? 19 : perBF[k].n; trip = 'late'; if (k < 0) zero = true; k6 = k === perBF.length - 1; }
+    else {
+      var ab = spec.split(' ').map(Number), t = cur.getAttribute('data-sc-act') === 'flow' ? clamp((p - 0.2) / 0.6, 0, 1) : p;
+      n = Math.round(ab[0] + (ab[1] - ab[0]) * t); trip = n >= 19 ? 'late' : 'fresh';
+    }
+    var ch = cur.getAttribute('data-chapter');
+    if (ch !== last.ch) {
+      bugCh.textContent = ch; last.ch = ch;
+      var id = cur.id;
+      navA.forEach(function (a) { a.classList.toggle('cur', a.getAttribute('href') === '#' + id); });
+    }
+    if (n === last.n && trip === last.trip && zero === last.zero) return;
+    bug.setAttribute('data-trip', trip);
+    var tr = tripOf(n);
+    bugN.textContent = n >= 25 && trip !== 'fresh' && (cur.hasAttribute('data-bug-sync') && k6 || n >= 28) ? (n >= 28 ? '28+' : '25+') : n;
+    bugTrip.textContent = ord(tr) + ' time through';
+    bases.forEach(function (b) {
+      var bn = +b.getAttribute('data-b');
+      b.classList.toggle('on-fresh', trip !== 'pen' && bn < tr || (bn === tr && tr < 3 && trip !== 'pen'));
+      b.classList.toggle('on-late', trip !== 'pen' && tr === 3 && bn === 3);
+    });
+    var runs = n >= 19 && !zero ? (cumRuns[Math.min(n, 25)] || 0) : 0;
+    var txt = f1(Math.max(runs, 0));
+    if (txt !== bugR.textContent && n >= 19 && !zero) { bugRuns.classList.remove('bump'); void bugRuns.offsetWidth; bugRuns.classList.add('bump'); }
+    bugR.textContent = txt;
+    last.n = n; last.trip = trip; last.zero = zero;
+  }
+
+  /* ---------------------------------------------------------- the loop */
+  var s1 = document.getElementById('ch1'), s2 = document.getElementById('ch2'), s4 = document.getElementById('ch4');
+  ScrollCraft.mount(document.body);
+  function frame() {
+    drawC1(prog(s1)); drawC2(prog(s2)); drawC4(prog(s4)); updateBug();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
